@@ -1,0 +1,6 @@
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+Pillow==12.2.0
+PyQt5==5.15.11
+pyqtgraph==0.14.0
