@@ -2,7 +2,7 @@
 
 Analysis code accompanying **VE-cadherin and N-cadherin Orchestrate Distinct Endothelial Behaviors through Differential Molecular Partnerships**.
 
-Code is organized by manuscript figure and panel. Python analyses include an entry point, requirements and usage instructions. The laboratory MATLAB migration workflow includes its tracking and coordination functions with panel-level instructions; other externally published code has a panel-level source reference. When panels use the same implementation, a launcher or panel-level instructions reuse that implementation instead of maintaining duplicate calculations. Experimental inputs, measurement tables and generated figures are outside the scope of this code repository.
+Code is organized by manuscript figure and panel. Python analyses include an entry point, requirements and usage instructions. The laboratory MATLAB migration workflow includes its tracking and coordination functions with panel-level instructions; other externally published code has a panel-level source reference. When panels use the same implementation, a launcher or panel-level instructions reuse that implementation instead of maintaining duplicate calculations. 
 
 ## Directory structure
 
