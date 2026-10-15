@@ -43,7 +43,3 @@ inputs/
 *.mat
 *.avi
 *.mp4
-
-# Local manuscript reference files
-*.docx
-*.pdf
