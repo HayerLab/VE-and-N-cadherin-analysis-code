@@ -2,7 +2,7 @@
 
 Analysis code accompanying **VE-cadherin and N-cadherin Orchestrate Distinct Endothelial Behaviors through Differential Molecular Partnerships**.
 
-Code is organized by manuscript figure and panel. Each locally maintained analysis has an entry point, dependency list, and usage instructions; externally published code has a panel-level source reference. When panels use the same implementation, a small launcher reuses that implementation instead of maintaining duplicate calculations. Experimental inputs, measurement tables and generated figures are outside the scope of this code repository.
+Code is organized by manuscript figure and panel. Python analyses include an entry point, requirements and usage instructions. The laboratory MATLAB migration workflow includes its tracking and coordination functions with panel-level instructions; other externally published code has a panel-level source reference. When panels use the same implementation, a launcher or panel-level instructions reuse that implementation instead of maintaining duplicate calculations. Experimental inputs, measurement tables and generated figures are outside the scope of this code repository.
 
 ## Directory structure
 
@@ -13,13 +13,13 @@ Code is organized by manuscript figure and panel. Each locally maintained analys
 ├── Figure_1/
 │   └── Panel_E/                    # Cumulative intensity probability
 ├── Figure_2/
-│   ├── Panel_A_B/                  # Motility and coordination summaries
+│   ├── Panel_A_B/                  # MATLAB nuclear tracking, speed and coordination
 │   ├── Panel_D/                    # Jaccard index
 │   ├── Panel_F_G/                  # FDAP application and calculation package
 │   └── Panel_I/                    # Cell-covered area
 ├── Figure_3/
 │   ├── Panel_C/                    # Junction morphology
-│   ├── Panel_D_E_J_K/              # Shared motility launcher
+│   ├── Panel_D_E_J_K/              # Shared MATLAB migration workflow
 │   └── Panel_G_H/                  # Shared FDAP launcher
 ├── Figure_4/
 │   ├── Panel_F/                    # pMLC/actin quantification
@@ -36,12 +36,12 @@ Code is organized by manuscript figure and panel. Each locally maintained analys
 | Figure | Panel | Analysis | Instructions |
 | --- | --- | --- | --- |
 | 1 | e | Histogram counts to cumulative probabilities | [Instructions](Figure_1/Panel_E/README.md) |
-| 2 | a, b | Per-well speed, density and coordination from existing tracking arrays | [Instructions](Figure_2/Panel_A_B/README.md) |
+| 2 | a, b | MATLAB nuclear segmentation/tracking, speed, density and coordination | [Instructions](Figure_2/Panel_A_B/README.md) |
 | 2 | d | Mean consecutive-frame Jaccard index per junction stack | [Instructions](Figure_2/Panel_D/README.md) |
 | 2 | f, g | FDAP ROI measurements, normalized traces, 0–810 s AUC and exponential fitting | [Instructions](Figure_2/Panel_F_G/README.md) |
 | 2 | i | Cell-covered area, baseline and end-point export | [Instructions](Figure_2/Panel_I/README.md) |
 | 3 | c | Skeleton-based junction morphology, calibrated in micrometres | [Instructions](Figure_3/Panel_C/README.md) |
-| 3 | d, e, j, k | Shared motility-summary application | [Instructions](Figure_3/Panel_D_E_J_K/README.md) |
+| 3 | d, e, j, k | Shared laboratory MATLAB tracking and coordination workflow | [Instructions](Figure_3/Panel_D_E_J_K/README.md) |
 | 3 | g, h | Shared FDAP application with per-ROI 0–810 s AUC | [Instructions](Figure_3/Panel_G_H/README.md) |
 | 4 | f | Background-corrected pMLC mean within an actin-derived mask | [Instructions](Figure_4/Panel_F/README.md) |
 | 4 | k | Shared cell-area analysis with experiment-specific labels | [Instructions](Figure_4/Panel_K/README.md) |
@@ -51,7 +51,7 @@ Code is organized by manuscript figure and panel. Each locally maintained analys
 
 ## Installation and running
 
-Use a virtual environment and install the `requirements.txt` for the panel of interest. Requirements for shared launchers reference the original implementation's dependency list. The panel READMEs provide the exact launch commands. For example, Figure 3 panel c can be run as follows.
+For Python analyses, use a virtual environment and install the `requirements.txt` for the panel of interest. The migration analyses in Figure 2a,b and Figure 3d,e,j,k use MATLAB and the toolboxes listed in their panel instructions. Requirements for shared launchers reference the original implementation's dependency list. The panel READMEs provide the exact launch commands. For example, Figure 3 panel c can be run as follows.
 
 From the repository root in Windows PowerShell, using Python 3.12:
 

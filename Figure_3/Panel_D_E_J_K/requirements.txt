@@ -1,1 +1,0 @@
--r ../../Figure_2/Panel_A_B/requirements.txt

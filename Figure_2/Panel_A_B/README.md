@@ -1,26 +1,71 @@
-# Figure 2 panels a and b motility summaries
+# Figure 2 panels a and b: collective migration analysis
 
-Summarize existing cell-tracking and coordination-analysis MATLAB files in a 96-well plate interface. Install the dependencies from this panel's `requirements.txt` in a Python environment with Tkinter.
+Laboratory MATLAB code for nuclear segmentation, cell tracking, migration speed and local coordination analysis. The workflow follows Hayer et al., *Engulfed cadherin fingers are polarized junctional structures between collectively migrating endothelial cells*, Nature Cell Biology 18, 1311–1323 (2016), DOI [10.1038/ncb3438](https://doi.org/10.1038/ncb3438).
 
-From the repository root, the following is an example for an experiment acquired every 5 minutes at 1.62 micrometres per pixel:
+## Files and analysis sequence
 
-```powershell
-python -m pip install -r Figure_2\Panel_A_B\requirements.txt
-python Figure_2\Panel_A_B\compute_motility.py --frame-interval-minutes 5 --um-per-pixel 1.62
+```text
+Panel_A_B/
+├── Timelapse4x.m
+├── Parallelwell.m
+├── Motility_parameters/
+│   ├── CoordinationSpeed.m
+│   ├── Compute_mean_motility_parameters.m
+│   ├── angdiff.m
+│   └── vect.m
+└── support_functions/           # Functions used by nuclear segmentation/tracking
 ```
 
-Enter the actual acquisition interval and image calibration for the experiment. Both arguments are required. Analyze experiments with different intervals separately. The source script contained a fixed multiplier of `12 * 1.62`; it is now calculated as `(60 / frame_interval_minutes) * um_per_pixel`. A 5-minute interval with a 1.62-micrometre pixel reproduces that original multiplier. No universal acquisition interval is assumed.
+1. `Timelapse4x.m` segments Hoechst-labelled nuclei, tracks cells, corrects image jitter and writes `tracedata`, `genealogy` and `jitters` to a `tracedata_<row>_<column>_<site>.mat` file.
+2. `Parallelwell.m` runs `Timelapse4x` over the selected rows, columns and sites using `parfor`.
+3. `Motility_parameters/CoordinationSpeed.m` reads the tracking files and calculates displacement, direction, velocity-vector alignment with neighbouring cells, persistence and neighbour count.
+4. `Motility_parameters/Compute_mean_motility_parameters.m` summarizes speed, coordination, cell counts and density per well. Results remain as MATLAB workspace arrays for downstream plotting and statistical analysis.
 
-## Input
+The MATLAB sources and original calculation expressions are retained. The two motility scripts are encoded as UTF-8 so that their micrometre characters are readable consistently. Input images, masks and measurement files are not part of this repository.
 
-Select a directory containing non-v7.3 `.mat` files named with a numerical row and column prefix, such as `2_3_example.mat`. Each file must contain a numerical `tracedata` array with shape `(tracks, frames, channels)`, at least 25 frames and at least 14 channels.
+## Requirements and MATLAB path
 
-The script uses frames 1 through 25, inclusive. Channel 1 is used to identify tracks present at the first and last frames. MATLAB channels 10 through 14 contain velocity, front coordination, lateral coordination, back coordination and overall coordination, respectively. Tracks present at both endpoints are used for the mean measurements. NaN values are omitted. Cell density is the first-frame cell count divided by the source script's field area of 11 square millimetres; verify this area for the input acquisition.
+Required products: MATLAB, Image Processing Toolbox, Statistics and Machine Learning Toolbox, and Parallel Computing Toolbox for `Parallelwell.m`. The `angdiff.m` and `vect.m` helpers and the tracking support functions are included locally.
 
-This script summarizes precomputed tracks. Nuclear segmentation, tracking, and generation of the coordination channels are not included in this folder.
+Open MATLAB in the repository root and add these directories:
 
-## Output
+```matlab
+panelDir = fullfile(pwd, 'Figure_2', 'Panel_A_B');
+addpath(panelDir, fullfile(panelDir, 'Motility_parameters'), ...
+    fullfile(panelDir, 'support_functions'));
+```
 
-Choose **Export CSV** in the application. The selected file records each well's measurements, source filename, frame interval, pixel size, frame range, and field area. Velocity is in micrometres per hour, density is cells per square millimetre, and coordination is dimensionless. The application does not normalize conditions to WT or perform group significance tests.
+## Experiment settings
 
-The Python summary implementation was supplied alongside a MATLAB summary script. Only one summary implementation is maintained here. The dependency versions describe the validation environment rather than proving the historical environment of each experiment.
+Edit the settings in the supplied scripts before running an experiment. They contain experiment-specific paths and well/frame selections rather than universal defaults.
+
+| Script | Settings to check |
+| --- | --- |
+| `Timelapse4x.m` | `opts.projectpath`, `opts.imagepath`, `opts.experimentpath`, input/output prefixes, `SF`, `EF`, `name1`, file extension and segmentation settings |
+| `Parallelwell.m` | Rows, columns, sites, or the manual well list |
+| `CoordinationSpeed.m` | Tracking-input `root`, output `datadir`, row/column selection, site in filenames, `SF`, `EF`, `tstep` and neighbourhood radius `coff` |
+| `Compute_mean_motility_parameters.m` | Coordination-input `datadir`, row/column/site selection, `SF`, `EF`, input filename, velocity conversion and field area |
+
+For the ordinary input layout in `Timelapse4x.m`, images are named `<row>_<column>_<site>_HOECHST_<frame>.tiff`, under the configured image/experiment path. Keep trailing path separators where the scripts concatenate paths directly. Existing `tracedata` output files are skipped by the tracking function.
+
+Use frame ranges available in the tracking files. The supplied tracking function specifies `EF=25`, whereas the coordination script specifies `EF=48`; set these for the actual experiment before running. The summary script specifies frames 1–25 and a filename ending in `1-25.mat`. Its input filename must match the output produced by `CoordinationSpeed.m` for the selected frame range.
+
+Run the stages in order after editing their settings:
+
+```matlab
+Parallelwell
+CoordinationSpeed
+Compute_mean_motility_parameters
+```
+
+The motility scripts execute `clear`, so inspect or save their results before running another script that clears the workspace.
+
+## Measurements and units
+
+`CoordinationSpeed.m` adds the following channels to `tracedata`: 9, movement angle; 10, displacement magnitude over `tstep` frames; 11–13, front/lateral/back coordination; 14, coordination with all neighbours; 15, persistence components; and 16, neighbour count. Coordination is the mean cosine of the angular difference between a cell's displacement vector and those of its neighbours. The neighbourhood cutoff `coff` is in pixels; the supplied value is 64 pixels (approximately 100 micrometres at 1.62 micrometres/pixel).
+
+The summary selects tracks present at both the first and last selected frames. It averages channels 10–14 over the selected tracks and frames, omitting NaNs. Cell count is measured at the first selected frame.
+
+The supplied summary contains `velocity = velocity * 12 * 1.62`, corresponding to 5 min/frame, `tstep=1` and 1.62 micrometres/pixel. For another acquisition interval or displacement step, set the multiplier to `(60 / (frame_interval_minutes * tstep)) * micrometres_per_pixel`. The density expression uses an 11 mm² field area; verify it for the acquisition. These settings must be established separately for experiments acquired at different intervals.
+
+The workspace arrays include `velocity`, `allcoor`, `frontcoor`, `lateralcoor`, `backcoor`, `numcell`, `numtracks` and `density`. Group normalization, matching cell densities, manuscript plotting and significance tests are subsequent analysis steps.
