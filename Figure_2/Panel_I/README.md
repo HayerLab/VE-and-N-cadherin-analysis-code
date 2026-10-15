@@ -19,6 +19,4 @@ Each frame's cell-covered percentage is `100 * count(mask != 2) / mask.size`. Th
 
 ## Output
 
-The results directory contains a full time-course CSV, a Prism-ready start/end table, and a comparison plot. The script does not perform significance tests. Input images and generated tables/plots are excluded from Git.
-
-The per-image measurement function is unchanged from the supplied `cell_area_start_end_point.py`. Input locations, grouping and timing are now explicit command-line arguments, so the shared code does not assume that different experiments used the same group labels.
+The results directory contains a full time-course CSV, a Prism-ready start/end table, and a comparison plot. The script does not perform significance tests. 
