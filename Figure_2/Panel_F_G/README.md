@@ -39,11 +39,3 @@ For each ROI separately, AUC is calculated from the **measured normalized trace*
 Image assets and their manifest are also exported from the imported, already bleaching-corrected image stacks.
 
 The GUI preview shows pooled trace means and SEM. Manuscript-level replicate handling, group statistics and final plot formatting are separate from this application. Save project files, image assets and measurement exports outside the tracked code; they are excluded from Git.
-
-## Numerical verification
-
-```powershell
-python -m unittest Figure_2.Panel_F_G.test_auc -v
-```
-
-Checks cover constant/linear traces with known areas, irregular sampling and boundary interpolation, signed areas, excluded/nonfinite samples, incomplete coverage, time-unit validation, and AUC calculation when an exponential fit cannot be performed. No experimental data are included in these tests.
